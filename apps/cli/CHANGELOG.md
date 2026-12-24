@@ -1,5 +1,98 @@
 # Changelog
 
+## [0.20.0](https://github.com/cryomon/openmagpie/compare/cli-v0.10.0...cli-v0.20.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* connect-bower's body names the signal `name` (was `label`) and answers `signal_name` (was `signal_label`); the fields routes are /v1/actions/<id>/fields and /v1/watches/<id>/fields (the /inputs paths still answer); `watch action fields --jsonl` carries `source` as `post` or `action`.
+* core now needs SECRETS_ENCRYPTION_KEY to start. Saved secrets (a connection's API key, a saved webhook's URL, headers and sign-in) live in a vault, encrypted at rest with this key, so a copy of the database alone doesn't expose them. It's one Fernet key; keep it with your backups, because what it encrypted can't be read without it, and change it only with `make rotate-secrets-key` (`magpie-admin rotate-key` on the self-hosted install). The self-hosted install makes its own when it installs. Moving from 0.13.0 or earlier: run `curl -fsSL https://openmagpie.ai | sh` on the server. It installs the self-hosted version beside your checkout and offers to bring the checkout's data and settings over; the checkout is stopped, not changed. To keep the git checkout instead, run `make upgrade` twice: the first run is 0.13.0's script, which doesn't know the key, so core stops; the second adds it and finishes. Any other deployment sets it in core's environment; make one with `openssl rand -base64 32 | tr '+/' '-_'`.
+
+### ✨ Features
+
+* a feed's watches in the web and CLI, and a delete refusal that links to them ([#211](https://github.com/cryomon/openmagpie/issues/211)) ([8706698](https://github.com/cryomon/openmagpie/commit/8706698895f2bf328dfa7c320da4b5afcd8b6140))
+* a run's drawer shows what it used and what it sent ([#217](https://github.com/cryomon/openmagpie/issues/217)) ([041ba9a](https://github.com/cryomon/openmagpie/commit/041ba9ab147da9db0c16451208b93d16b553e99c))
+* a saved OpenBower signal's Used by, and its delete refused while in use ([#246](https://github.com/cryomon/openmagpie/issues/246)) ([a98a852](https://github.com/cryomon/openmagpie/commit/a98a852b2d0fd1f0bfd6b4e4a894147644427c33))
+* a watch's Start, deliveries read Delivered, Send test ([#256](https://github.com/cryomon/openmagpie/issues/256)) ([75013a6](https://github.com/cryomon/openmagpie/commit/75013a65aacd0efc4f8f9ca65f26b0da2acfac1e))
+* a webhook's auth as Bearer, Basic or an API key ([#232](https://github.com/cryomon/openmagpie/issues/232)) ([2289369](https://github.com/cryomon/openmagpie/commit/2289369d3c87b2c9fbf4d12975093492bb377e92))
+* an OpenBower step can send to a saved signal ([#245](https://github.com/cryomon/openmagpie/issues/245)) ([e0ee712](https://github.com/cryomon/openmagpie/commit/e0ee7125e975f4400902abdfb921c9aa48fa8595))
+* **auth:** AuthUser as a shared contract across server, CLI, and web ([#154](https://github.com/cryomon/openmagpie/issues/154)) ([beeaa99](https://github.com/cryomon/openmagpie/commit/beeaa993f6e97071931376719e012219d7525c23))
+* **auth:** personal access tokens for headless CLI login ([#85](https://github.com/cryomon/openmagpie/issues/85)) ([cdc349f](https://github.com/cryomon/openmagpie/commit/cdc349f74dd1f86e7e35ffbf8284c8205aa93f95))
+* backfill — re-run a watch action over the previous step's passes ([#163](https://github.com/cryomon/openmagpie/issues/163)) ([5485192](https://github.com/cryomon/openmagpie/commit/548519294605d5f453ac97cd0dcff2faeee6e36c))
+* CLI information-architecture migration (integration branch) ([#76](https://github.com/cryomon/openmagpie/issues/76)) ([adb2b87](https://github.com/cryomon/openmagpie/commit/adb2b8717a7f19cea96437323436c07bd9e42956))
+* **cli:** magpie quickstart wizard + /v1/engines status endpoint ([064685f](https://github.com/cryomon/openmagpie/commit/064685f657a81ea2bf34fe75a1e4dfb55fe2661c))
+* **cli:** magpie quickstart wizard + /v1/engines status endpoint ([413e7db](https://github.com/cryomon/openmagpie/commit/413e7db3c86893597107050a296d35536f7c5603))
+* **cli:** pivoted FIELD|VALUE tables for feed get + watch get ([e233900](https://github.com/cryomon/openmagpie/commit/e23390099c1cf7d7c414a2e576091650d8dcf496))
+* **cli:** render feed get as a pivoted FIELD|VALUE table ([d441123](https://github.com/cryomon/openmagpie/commit/d44112340674d7221f82f3a476f42504ee05ad29))
+* **cli:** render watch get as a pivoted FIELD|VALUE table ([66a3a74](https://github.com/cryomon/openmagpie/commit/66a3a74ddb44ef54606519032131b506a776c49e))
+* **cli:** seek a source's or feed's polling watermark ([#182](https://github.com/cryomon/openmagpie/issues/182)) ([9038a01](https://github.com/cryomon/openmagpie/commit/9038a019a67ddc1069ffb5a3c7d1dfded029edd1))
+* **cli:** shared aligned table + column headers for every list view ([5925bf2](https://github.com/cryomon/openmagpie/commit/5925bf2154ee637efe007bc6fdddf5f96cdbbc5e))
+* **cli:** shared aligned table for every list view ([35ba2ad](https://github.com/cryomon/openmagpie/commit/35ba2ad9e234b1b4b6051ac52afe7a3384d5874f))
+* **cli:** vendor openmagpie-schema into the wheel for standalone install ([76b3be5](https://github.com/cryomon/openmagpie/commit/76b3be5301dcdfc6a788511ff06e66d2601de718))
+* **cli:** vendor openmagpie-schema into the wheel for standalone install ([82e85e4](https://github.com/cryomon/openmagpie/commit/82e85e43f05a66ae6496bcf989d813c88bf63804))
+* **cli:** watch action deliveries view ([de423d6](https://github.com/cryomon/openmagpie/commit/de423d6542a92d36d0a2607c87ba2e76411dfda0))
+* connect-bower saves its signal, and makes one from a step's columns ([#251](https://github.com/cryomon/openmagpie/issues/251)) ([ed9aacf](https://github.com/cryomon/openmagpie/commit/ed9aacf9f720d67b28650cda040ec9fb25da1e74))
+* connections and a vault for account secrets ([#239](https://github.com/cryomon/openmagpie/issues/239)) ([c19fc51](https://github.com/cryomon/openmagpie/commit/c19fc51ca471ee26db115a89ef280ff0db965857))
+* **core:** make watch-action + source kinds plugin-extensible ([#170](https://github.com/cryomon/openmagpie/issues/170)) ([c4cb1b2](https://github.com/cryomon/openmagpie/commit/c4cb1b2cd50f582d24e7bacce9d0e9bf9e06c253))
+* **core:** resuming or creating a feed or watch starts from now ([#209](https://github.com/cryomon/openmagpie/issues/209)) ([6f2646e](https://github.com/cryomon/openmagpie/commit/6f2646eb7b4689e2b32d869faf13dece8e1a55e6))
+* create a watch, add and edit filters, remove steps in the app ([#224](https://github.com/cryomon/openmagpie/issues/224)) ([7f1cba5](https://github.com/cryomon/openmagpie/commit/7f1cba59b458e86129e50e3c190e1c4186a6cb3a))
+* create an OpenBower signal from Settings and the CLI ([#244](https://github.com/cryomon/openmagpie/issues/244)) ([4d1ef0e](https://github.com/cryomon/openmagpie/commit/4d1ef0e14ea6c5c8a624c72d9d8bf91815152fc4))
+* each watch step's run counts on the watch page ([#212](https://github.com/cryomon/openmagpie/issues/212)) ([d6af265](https://github.com/cryomon/openmagpie/commit/d6af2653f55a6e3bee9002f6d6d423f17ba7ce67))
+* **engine:** generalize relevance engine to any OpenAI-compatible LLM ([#84](https://github.com/cryomon/openmagpie/issues/84)) ([05767d9](https://github.com/cryomon/openmagpie/commit/05767d9d86bdff752e9e74c748e6a585db9a4ec5))
+* **engine:** per-kind how-to hint on EngineStatus ([edaa6a8](https://github.com/cryomon/openmagpie/commit/edaa6a8c3f51b316ad3855a4615efb5b3e1450d4))
+* extract action (hydrate runs) + magpie activity export ([#137](https://github.com/cryomon/openmagpie/issues/137)) ([e1d7e08](https://github.com/cryomon/openmagpie/commit/e1d7e08430783224d70fefd3be5c016834980459))
+* **feeds + listeners:** create-time watermark, backfill UX, judge ETA ([4e492f0](https://github.com/cryomon/openmagpie/commit/4e492f0879b4c9fcf65bf67705e9009fffd3fc3a))
+* **feeds + listeners:** create-time watermark, backfill UX, judge ETA ([dffcdb7](https://github.com/cryomon/openmagpie/commit/dffcdb72284ca1e53474f0317d4beebcaec3ba55))
+* **feeds:** Feed primitive + Listener subscription model (v1, no backward compat) ([1964637](https://github.com/cryomon/openmagpie/commit/19646376862ece229aeb266f2271cfe9e3c45bec))
+* **feeds:** Feed primitive + Listener subscription model (v1, no backward compat) ([180b72a](https://github.com/cryomon/openmagpie/commit/180b72af142deab58f97dc267ed219fc7534beb1))
+* **feeds:** Source rows + magpie feed source verbs ([722379f](https://github.com/cryomon/openmagpie/commit/722379fb23f7e724a5c55588135423e428bb0cdf))
+* Hacker News connectors + linked-article enrichment ([#112](https://github.com/cryomon/openmagpie/issues/112)) ([b294a20](https://github.com/cryomon/openmagpie/commit/b294a20dcda7834e4647ed9ffe1b1f9877fe3855))
+* **listener:** relevance_score, rewind, payload-sample ([eee5883](https://github.com/cryomon/openmagpie/commit/eee5883d315fb43da2aabbd03648139362f8cabd))
+* **listener:** relevance_score, rewind, payload-sample (+ scoping mixins, preview service) ([48cdfd8](https://github.com/cryomon/openmagpie/commit/48cdfd8f4119cbd2894ba046f2923f5e39fdabf4))
+* **listeners:** magpie listener hits — paginated review + JSON / CSV ([774ca7d](https://github.com/cryomon/openmagpie/commit/774ca7d8aa679288a3e87c7b824e4a3d9c7fbb51))
+* move a watch's step, and a step takes values only from steps above it ([#254](https://github.com/cryomon/openmagpie/issues/254)) ([3a29d5e](https://github.com/cryomon/openmagpie/commit/3a29d5e231c70ce4eac225085c456642203c22d9))
+* one-command quickstart seed (make quickstart -&gt; a real match) ([#69](https://github.com/cryomon/openmagpie/issues/69)) ([00cac92](https://github.com/cryomon/openmagpie/commit/00cac92979eb59879973c61b34f7d9bf49f09e04))
+* pause and resume feeds and watches ([#147](https://github.com/cryomon/openmagpie/issues/147)) ([39f8f85](https://github.com/cryomon/openmagpie/commit/39f8f85af8a612f84f3c137c66fa0bbcff123144))
+* **rss:** challenge-bypass sidecar fallback + connector hardening ([e2bec0c](https://github.com/cryomon/openmagpie/commit/e2bec0c4d9460ebe64b17ae71fd6dd1de5cec79e))
+* **rss:** FlareSolverr sidecar for Cloudflare-challenge fallback ([7740263](https://github.com/cryomon/openmagpie/commit/7740263a9cf31a60d63e348dc3a87743349531f2))
+* saved OpenBower signals, imported by webhook URL ([#242](https://github.com/cryomon/openmagpie/issues/242)) ([d49503a](https://github.com/cryomon/openmagpie/commit/d49503a5c4a9d84cbf674ed03f28ee7fb00a46b1))
+* saved webhooks in Settings, the API and the CLI ([#234](https://github.com/cryomon/openmagpie/issues/234)) ([3a5281e](https://github.com/cryomon/openmagpie/commit/3a5281e28ea6e1c739685bc015726b3c1025ec2d))
+* **schema:** generate + guard the cross-boundary JSON Schema ([#151](https://github.com/cryomon/openmagpie/issues/151)) ([4b57414](https://github.com/cryomon/openmagpie/commit/4b5741492b18aae2de0aa4ee3d9f1f7090da0c25))
+* send a test from an OpenBower step, and from any saved step in the CLI ([#249](https://github.com/cryomon/openmagpie/issues/249)) ([f87f30e](https://github.com/cryomon/openmagpie/commit/f87f30ef9000f5e641b63c85a2802581c1f1efdd))
+* **sources:** flatten CuratedFeedConfig.streams into a Source table ([f028618](https://github.com/cryomon/openmagpie/commit/f028618e9b4608435a99516d02eac91bfb1e5b27))
+* steps take other steps' outputs, so deliveries send what Extract found ([#228](https://github.com/cryomon/openmagpie/issues/228)) ([f7bb692](https://github.com/cryomon/openmagpie/commit/f7bb692034dc842711bdec345f0ada3c18e96429))
+* **telemetry:** anonymous, opt-in product telemetry ([#123](https://github.com/cryomon/openmagpie/issues/123)) ([8b08f66](https://github.com/cryomon/openmagpie/commit/8b08f66e46737b8fabe5c5ce676dbcbe5991a6f5))
+* **v2:** delivery actions (webhook + log) + stable action ids ([caa0144](https://github.com/cryomon/openmagpie/commit/caa0144c94e120e7c4ac666d282273eb6428ab07))
+* **v2:** relocate SourcePayload, drop Listener / Event / notifier code ([37a07cd](https://github.com/cryomon/openmagpie/commit/37a07cd15e0d60872efb94d2f99814a572ff675c))
+* **v2:** relocate SourcePayload, drop Listener / Event / notifier code ([72ebfb7](https://github.com/cryomon/openmagpie/commit/72ebfb71c1cf3b1d7953c3ad7c4cc77d9a953442))
+* **v2:** watch action activity — run audit-log endpoint + CLI ([5e73222](https://github.com/cryomon/openmagpie/commit/5e73222abdeb0976e972ca5256519e0969f4bab3))
+* **v2:** watch action activity — run audit-log endpoint + CLI ([8d9cc2e](https://github.com/cryomon/openmagpie/commit/8d9cc2e338b0bb56ce69ee248ac53efb748ebee1))
+* **v2:** Watch CRUD vertical slice — schema + server API + magpie watch CLI ([d03914e](https://github.com/cryomon/openmagpie/commit/d03914e091a0de33957b7a42d0af721f730bf4d8))
+* **v2:** Watch CRUD vertical slice — schema + server API + magpie watch CLI ([8e91a18](https://github.com/cryomon/openmagpie/commit/8e91a18fa7af0df76907f0f72227f87b766f1c30))
+* **v2:** WebhookAction + LogAction (delivery actions) ([c0c8005](https://github.com/cryomon/openmagpie/commit/c0c80057dd3132c3de4a26c02ce4efcc9dcf9df0))
+* version visibility + self-upgrade paths ([#165](https://github.com/cryomon/openmagpie/issues/165)) ([6d7786f](https://github.com/cryomon/openmagpie/commit/6d7786ff999bf264437a31da7a59fdf74cac2fc0))
+* **watches:** a bower action, and connect-bower to provision it ([#189](https://github.com/cryomon/openmagpie/issues/189)) ([bc8da5a](https://github.com/cryomon/openmagpie/commit/bc8da5ace3f23d8bce51a5068eaa8012e189f65c))
+* **watches:** activity summary by window (evaluation-time) + richer run rows ([bf5f12f](https://github.com/cryomon/openmagpie/commit/bf5f12f917c2a23fcef42e39be2aad10c9db30c5))
+* **watches:** address actions by id alone (leaf-only CLI + flat routes) ([b4274ab](https://github.com/cryomon/openmagpie/commit/b4274abd6f682294051db097dc51a74c01c8c216))
+* **watches:** leaf-only action CLI + windowed activity summary ([ca7fa6a](https://github.com/cryomon/openmagpie/commit/ca7fa6aac84e4715aa641fb2478f6981b58b6bd3))
+* **web:** an app shell with self-renewing sessions ([#201](https://github.com/cryomon/openmagpie/issues/201)) ([03db0dc](https://github.com/cryomon/openmagpie/commit/03db0dc0648463d9c167a60697709e2cc53a1d5e))
+* **web:** create, edit and delete feeds; add, remove and move sources ([#207](https://github.com/cryomon/openmagpie/issues/207)) ([9220da1](https://github.com/cryomon/openmagpie/commit/9220da1305dd1662c2874557873c31d3648b8e6d))
+* **web:** Feeds screens, a cleaner app look, and time-ordered feed lists ([#206](https://github.com/cryomon/openmagpie/issues/206)) ([52621a6](https://github.com/cryomon/openmagpie/commit/52621a6492b647fbc4d32afb70fe2fc40669d02a))
+* webhook steps send to saved webhooks ([#235](https://github.com/cryomon/openmagpie/issues/235)) ([f968e08](https://github.com/cryomon/openmagpie/commit/f968e0818ff2d845fd5939df99898b522353d9d9))
+* **web:** send a test from an OpenBower step; test results as notifications ([#250](https://github.com/cryomon/openmagpie/issues/250)) ([f1434ea](https://github.com/cryomon/openmagpie/commit/f1434ea93043d0673203c02b6575d75ef21bdf5a))
+
+
+### 🐛 Bug Fixes
+
+* **cli:** auth-login UX for headless / no-browser sign-in ([#138](https://github.com/cryomon/openmagpie/issues/138)) ([120edda](https://github.com/cryomon/openmagpie/commit/120edda72a9205b2dfd15ad23654cd58cfaf3954))
+* **cli:** dry-run + confirm on watch action add/edit (+ edit recreate warning) ([#133](https://github.com/cryomon/openmagpie/issues/133)) ([0d4cd29](https://github.com/cryomon/openmagpie/commit/0d4cd29b84648dbb7a5d97327ebb1e90241502f1))
+* **cli:** render last_polled_at via isoformat; note policy duck-typing ([77bc4a0](https://github.com/cryomon/openmagpie/commit/77bc4a0af6ab64e9f48f52c9819705f55f0eec5f))
+* **cli:** warn when `feed edit`'s sources block diverges from the feed ([#130](https://github.com/cryomon/openmagpie/issues/130)) ([d02ace9](https://github.com/cryomon/openmagpie/commit/d02ace997b10e4f3d5f05785956c4570c4f36a6c))
+* **feeds:** dry-run create reports the would-be source count ([7de4f1f](https://github.com/cryomon/openmagpie/commit/7de4f1f2d964160fb554b4952114677b2341579a))
+* **feeds:** dry-run create reports the would-be source count ([3e1d7f0](https://github.com/cryomon/openmagpie/commit/3e1d7f0dffe9b92b89fe3b0864d62eee9b99769f))
+* follow-ups from the saved webhooks review ([#235](https://github.com/cryomon/openmagpie/issues/235)) ([#236](https://github.com/cryomon/openmagpie/issues/236)) ([b3273fd](https://github.com/cryomon/openmagpie/commit/b3273fd69038a869b0338618a767e3ab3f3eb001))
+* **telemetry:** make anonymous telemetry opt-out (Next.js-style) ([#144](https://github.com/cryomon/openmagpie/issues/144)) ([e8c1f68](https://github.com/cryomon/openmagpie/commit/e8c1f6858a6f359fbe0f26e5c84332eb478518db))
+
 ## [0.10.0](https://github.com/obris-dev/openmagpie/compare/cli-v0.9.0...cli-v0.10.0) (2026-11-17)
 
 
